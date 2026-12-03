@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Platina Tracker v4</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🏍️</div>
+      <div>
+        <h1>Platina Tracker <span class="ver-pill">v4</span></h1>
+        <p class="subtitle">Trips • Petrol (Rs. 394/L) • Fuel QR</p>
+      </div>
+    </div>
+    <button id="menuBtn" class="menu-btn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Slide-out Drawer Menu (☰) -->
+  <div id="drawerOverlay" class="drawer-overlay hidden"></div>
+  <aside id="drawerMenu" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2>Menu</h2>
+        <p>Platina Tracker v4</p>
+      </div>
+      <button id="closeDrawerBtn" class="icon-close" aria-label="Close Menu">&times;</button>
+    </div>
+
+    <nav class="drawer-nav">
+      <button class="drawer-item active" data-nav="dashboard">
+        <span class="di-icon">📊</span>
+        <div>
+          <strong>Dashboard & Logs</strong>
+          <small>Trips, Petrol &amp; Summary</small>
+        </div>
+      </button>
+
+      <button class="drawer-item" data-nav="qrSection">
+        <span class="di-icon">📱</span>
+        <div>
+          <strong>My Fuel QR Code</strong>
+          <small>Pump එකේදී QR පෙන්වන්න</small>
+        </div>
+      </button>
+
+      <button class="drawer-item" data-nav="placesSection">
+        <span class="di-icon">📍</span>
+        <div>
+          <strong>Places Summary</strong>
+          <small>ගිය තැන් සහ දුර සාරාංශය</small>
+        </div>
+      </button>
+
+      <button class="drawer-item" data-nav="backupSection">
+        <span class="di-icon">💾</span>
+        <div>
+          <strong>Backup &amp; Restore</strong>
+          <small>Data Save / Restore (JSON)</small>
+        </div>
+      </button>
+    </nav>
+
+    <div class="drawer-footer">
+      <div class="rate-chip">Default Petrol: <strong>Rs. 394.00 / L</strong></div>
+    </div>
+  </aside>
+
+  <main class="container">
+    <!-- Quick Fuel QR Banner -->
+    <section class="qr-quick-bar">
+      <div class="qr-quick-info">
+        <span class="qr-dot"></span>
+        <div>
+          <strong>Fuel QR Ready</strong>
+          <small id="qrStatusText">Menu (☰) → My Fuel QR වෙතින් QR image එක add කරන්න</small>
+        </div>
+      </div>
+      <button id="quickOpenQrBtn" class="btn btn-amber-sm">QR පෙන්වන්න</button>
+    </section>
+
+    <!-- Summary KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card kpi-blue">
+        <span class="kpi-label">මුළු දුර (Total KM)</span>
+        <strong class="kpi-val" id="kpiTotalKm">0.0 km</strong>
+        <small id="kpiTripCount">Trips 0</small>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <span class="kpi-label">මුළු Petrol වියදම</span>
+        <strong class="kpi-val" id="kpiTotalFuelCost">Rs. 0</strong>
+        <small id="kpiTotalLiters">0.00 L</small>
+      </div>
+      <div class="kpi-card kpi-emerald">
+        <span class="kpi-label">සාමාන්‍ය KM / L</span>
+        <strong class="kpi-val" id="kpiAvgMileage">-- km/L</strong>
+        <small id="kpiCostPerKm">Rs. -- / km</small>
+      </div>
+      <div class="kpi-card kpi-violet">
+        <span class="kpi-label">අන්තිම Petrol සිට</span>
+        <strong class="kpi-val" id="kpiSinceFuelKm">0.0 km</strong>
+        <small id="kpiLastFuelInfo">තවම Petrol entry නැත</small>
+      </div>
+    </section>
+
+    <!-- Petrol Counter Memory Card -->
+    <section class="card counter-card" id="petrolCounterCard">
+      <div class="card-head">
+        <div>
+          <h2>⛽ Petrol Counter (දිනය + KM වෙනස)</h2>
+          <p class="muted">අවසන් වරට Petrol ගැසූ දිනය, Odometer KM සහ ඉන් පසු ධාවනය වූ දුර</p>
+        </div>
+        <span class="badge-live">Memory Active</span>
+      </div>
+      <div class="counter-grid">
+        <div class="counter-box">
+          <span>අන්තිම Petrol දිනය</span>
+          <strong id="memLastDate">--</strong>
+        </div>
+        <div class="counter-box">
+          <span>එදා Odometer KM</span>
+          <strong id="memLastOdo">-- km</strong>
+        </div>
+        <div class="counter-box">
+          <span>දැනට පවතින Odometer</span>
+          <strong id="memCurrentOdo">-- km</strong>
+        </div>
+        <div class="counter-box highlight-box">
+          <span>KM වෙනස (Since Refuel)</span>
+          <strong id="memDeltaKm">0.0 km</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="tripTab">🛣️ Trip Log</button>
+      <button class="tab-btn" data-tab="petrolTab">⛽ Petrol Log</button>
+      <button class="tab-btn" data-tab="qrSection">📱 My Fuel QR</button>
+      <button class="tab-btn" data-tab="placesSection">📍 Places</button>
+      <button class="tab-btn" data-tab="backupSection">💾 Backup</button>
+    </div>
+
+    <!-- TAB 1: TRIP LOG -->
+    <section id="tripTab" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>🛣️ අලුත් ගමනක් (Trip) එකතු කරන්න</h2>
+        </div>
+        <form id="tripForm" class="form-grid">
+          <div class="form-group">
+            <label for="tripDate">දිනය (Date)</label>
+            <input type="date" id="tripDate" required />
+          </div>
+          <div class="form-group">
+            <label for="tripMode">ගමන් ක්‍රමය (Mode)</label>
+            <select id="tripMode">
+              <option value="oneway">One-Way (තනි ගමන)</option>
+              <option value="round">Round Trip (යන්න + එන්න ×2)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tripFrom">ආරම්භක ස්ථානය (From)</label>
+            <input type="text" id="tripFrom" placeholder="උදා: Godagama" required />
+          </div>
+          <div class="form-group">
+            <label for="tripTo">ගමනාන්තය (To / Place)</label>
+            <input type="text" id="tripTo" placeholder="උදා: Homagama / Colombo" required />
+          </div>
+          <div class="form-group">
+            <label for="startKm">Start KM (Odometer)</label>
+            <input type="number" step="0.1" id="startKm" placeholder="උදා: 24510.5" />
+          </div>
+          <div class="form-group">
+            <label for="endKm">End KM (Odometer)</label>
+            <input type="number" step="0.1" id="endKm" placeholder="උදා: 24524.0" />
+          </div>
+          <div class="form-group">
+            <label for="directKm">නැත්නම් කෙලින්ම KM අගය</label>
+            <input type="number" step="0.1" id="directKm" placeholder="Start/End නැත්නම් මෙතන දාන්න" />
+          </div>
+          <div class="form-group">
+            <label for="tripNote">සටහනක් (Note - Optional)</label>
+            <input type="text" id="tripNote" placeholder="උදා: Office / Market" />
+          </div>
+          <div class="form-actions full-span">
+            <div class="calc-preview" id="tripPreview">ගණනය කළ දුර: <strong>0.0 km</strong></div>
+            <button type="submit" class="btn btn-primary">+ Trip Save කරන්න</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>📋 සටහන් කළ ගමන් (Trip History)</h2>
+          <span class="pill-count" id="tripListCount">0</span>
+        </div>
+        <div id="tripList" class="entry-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PETROL LOG -->
+    <section id="petrolTab" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>⛽ Petrol Entry එකතු කරන්න</h2>
+          <span class="rate-tag">Default: Rs. 394/L</span>
+        </div>
+        <form id="petrolForm" class="form-grid">
+          <div class="form-group">
+            <label for="fuelDate">දිනය (Date)</label>
+            <input type="date" id="fuelDate" required />
+          </div>
+          <div class="form-group">
+            <label for="fuelOdo">Odometer KM (මීටරයේ අගය)</label>
+            <input type="number" step="0.1" id="fuelOdo" placeholder="උදා: 24530.0" required />
+          </div>
+          <div class="form-group">
+            <label for="fuelAmount">ගෙවූ මුදල (Rs.)</label>
+            <input type="number" step="1" id="fuelAmount" placeholder="උදා: 2000" required />
+          </div>
+          <div class="form-group">
+            <label for="fuelRate">ලීටරයක මිල (Rs./L)</label>
+            <input type="number" step="0.01" id="fuelRate" value="394" required />
+          </div>
+          <div class="form-group">
+            <label for="fuelStation">පිරවුම්හල (Station - Optional)</label>
+            <input type="text" id="fuelStation" placeholder="උදා: Ceypetco / IOC Godagama" />
+          </div>
+          <div class="form-group">
+            <label for="fuelFullTank">Tank තත්ත්වය</label>
+            <select id="fuelFullTank">
+              <option value="partial">සාමාන්‍ය (Partial Refill)</option>
+              <option value="full">Full Tank</option>
+            </select>
+          </div>
+          <div class="form-actions full-span">
+            <div class="calc-preview" id="fuelPreview">ලැබෙන ලීටර්: <strong>0.00 L</strong></div>
+            <button type="submit" class="btn btn-amber">+ Petrol Save කරන්න</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>🧾 Petrol History</h2>
+          <span class="pill-count" id="petrolListCount">0</span>
+        </div>
+        <div id="petrolList" class="entry-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MY FUEL QR CODE -->
+    <section id="qrSection" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>📱 My Fuel QR Code</h2>
+            <p class="muted">රජයෙන් දුන් Fuel QR photo/image එක මෙතන save කරලා pump එකේදී ඉක්මනින් පෙන්වන්න</p>
+          </div>
+        </div>
+
+        <div class="qr-upload-box">
+          <label for="qrFileInput" class="btn btn-primary upload-label">
+            🖼️ Gallery එකෙන් QR Photo එක තෝරන්න
+          </label>
+          <input type="file" id="qrFileInput" accept="image/*" class="hidden-file" />
+          <div class="qr-meta-inputs">
+            <input type="text" id="qrVehicleNo" placeholder="වාහන අංකය (උදා: WP BXX-1234)" />
+            <button id="saveQrMetaBtn" class="btn btn-secondary">විස්තර Save කරන්න</button>
+          </div>
+        </div>
+
+        <div id="qrDisplayCard" class="qr-display-frame">
+          <div id="qrPlaceholder" class="qr-empty">
+            <div class="qr-empty-icon">📷</div>
+            <p>තවම QR photo එකක් upload කර නැත.</p>
+            <small>ඉහත button එක ඔබා ඔයාගේ QR image එක තෝරන්න — එය ඔයාගේ phone/browser එකේ ස්ථිරව save වේ.</small>
+          </div>
+          <div id="qrImageWrap" class="qr-image-wrap hidden">
+            <div class="qr-vehicle-banner" id="qrBannerText">FUEL PASS QR</div>
+            <div class="qr-white-pad">
+              <img id="qrPreviewImg" alt="My Fuel QR Code" />
+            </div>
+            <div class="qr-btn-row">
+              <button id="fullScreenQrBtn" class="btn btn-amber">🔍 Full Screen පෙන්වන්න</button>
+              <button id="removeQrBtn" class="btn btn-danger-outline">🗑️ ඉවත් කරන්න</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PLACES SUMMARY -->
+    <section id="placesSection" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>📍 ගිය ස්ථාන සාරාංශය (Places Summary)</h2>
+            <p class="muted">ඔයා වැඩිපුරම ගිය තැන්, ගමන් වාර ගණන, සහ මුළු KM</p>
+          </div>
+        </div>
+        <div id="placesList" class="places-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BACKUP & RESTORE -->
+    <section id="backupSection" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>💾 Data Backup &amp; Restore</h2>
+            <p class="muted">Trips, Petrol logs, සහ QR code එක ආරක්ෂිතව file එකක් ලෙස save කර Google Drive එකේ තබාගන්න</p>
+          </div>
+        </div>
+
+        <div class="backup-actions">
+          <div class="backup-box">
+            <h3>1. Backup File එකක් Download කරන්න</h3>
+            <p>ඔයාගේ සියලුම Trips, Petrol entries, සහ My Fuel QR image එක JSON file එකක් ලෙස download වේ.</p>
+            <button id="exportBackupBtn" class="btn btn-emerald">⬇️ Download Backup (.json)</button>
+          </div>
+
+          <div class="backup-box">
+            <h3>2. Backup File එකකින් දත්ත ආපසු ගන්න (Restore)</h3>
+            <p>කලින් save කළ <code>.json</code> backup file එකක් තෝරා දත්ත නැවත load කරන්න.</p>
+            <label for="importBackupInput" class="btn btn-secondary upload-label">⬆️ Restore Backup File</label>
+            <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden-file" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full Screen QR Modal for Petrol Pump -->
+  <div id="qrModal" class="qr-modal hidden" role="dialog" aria-modal="true">
+    <div class="qr-modal-content">
+      <div class="qr-modal-top">
+        <span id="modalVehicleLabel">MY FUEL QR PASS</span>
+        <button id="closeQrModalBtn" class="icon-close dark">&times;</button>
+      </div>
+      <div class="qr-modal-white">
+        <img id="modalQrImg" alt="Full Screen Fuel QR" />
+      </div>
+      <p class="qr-modal-hint">Scanner එකට පැහැදිලිව පෙනෙන සේ තිරයේ දීප්තිය (Brightness) වැඩි කරගන්න.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "Platina Tracker v4",
+  "short_name": "Platina v4",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": []
+}
