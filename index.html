@@ -2,360 +2,1448 @@
 <html lang="si">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1120" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Platina Tracker v4</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platina Tracker v4 (v3 + v4 Merged)</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --card: #111827;
+      --card-2: #172033;
+      --border: #25334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --blue: #2563eb;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 12px 84px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .v-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .filters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+    }
+
+    .hint {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .reminder-box {
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .reminder-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .reminder-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      padding: 4px 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      border-radius: 14px;
+      padding: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-card.blue { background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(15, 23, 42, 0.9)); }
+    .stat-card.pink { background: linear-gradient(135deg, rgba(236, 72, 153, 0.32), rgba(15, 23, 42, 0.9)); }
+    .stat-card.green { background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(15, 23, 42, 0.9)); }
+    .stat-card.purple { background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(15, 23, 42, 0.9)); }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-remain {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .range-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .mini-metric {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .mini-metric .m-lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .mini-metric .m-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .chart-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 14px 4px 6px;
+      min-height: 165px;
+    }
+
+    .bar-col {
+      min-width: 58px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bar-val {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #e2e8f0;
+    }
+
+    .bar-box {
+      width: 34px;
+      height: 92px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .bar-fill {
+      width: 100%;
+      min-height: 6px;
+      border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+    }
+
+    .bar-date {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .bar-place {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      max-width: 72px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    .count-box {
+      margin-top: 10px;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: #e0f2fe;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--blue);
+    }
+
+    .btn.save-petrol {
+      background: linear-gradient(90deg, #f97316, #ec4899);
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn.save-trip {
+      background: linear-gradient(90deg, #2563eb, #0284c7);
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn.secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn.amber {
+      background: var(--amber);
+      color: #111827;
+    }
+
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn.sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .item-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .item-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-km {
+      background: rgba(37, 99, 235, 0.25);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .actions-inline {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .qr-preview {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 10px auto;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(37, 99, 235, 0.25);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid, .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">🏍️</div>
-      <div>
-        <h1>Platina Tracker <span class="ver-pill">v4</span></h1>
-        <p class="subtitle">Trips • Petrol (Rs. 394/L) • Fuel QR</p>
+  <div class="app">
+    <!-- Top Header + Global Year/Month Filter (Visible across all tabs) -->
+    <div class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <div class="brand-icon">🏍️</div>
+          <div>
+            <div class="brand-title">Platina Tracker <span class="v-badge">v4 + v3</span></div>
+            <div class="brand-sub" id="headerRateSub">1L = Rs. 394 • 55 km/L</div>
+          </div>
+        </div>
+        <button class="btn secondary sm" type="button" onclick="openTab('backup')">Backup / Settings</button>
+      </div>
+
+      <div class="filters-row">
+        <select id="filterYear" onchange="renderAll()">
+          <option value="ALL">All Years</option>
+        </select>
+        <select id="filterMonth" onchange="renderAll()">
+          <option value="ALL">All Months</option>
+          <option value="01">January (01)</option>
+          <option value="02">February (02)</option>
+          <option value="03">March (03)</option>
+          <option value="04">April (04)</option>
+          <option value="05">May (05)</option>
+          <option value="06">June (06)</option>
+          <option value="07">July (07)</option>
+          <option value="08">August (08)</option>
+          <option value="09">September (09)</option>
+          <option value="10">October (10)</option>
+          <option value="11">November (11)</option>
+          <option value="12">December (12)</option>
+        </select>
       </div>
     </div>
-    <button id="menuBtn" class="menu-btn" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </header>
 
-  <!-- Slide-out Drawer Menu (☰) -->
-  <div id="drawerOverlay" class="drawer-overlay hidden"></div>
-  <aside id="drawerMenu" class="drawer" aria-hidden="true">
-    <div class="drawer-header">
-      <div>
-        <h2>Menu</h2>
-        <p>Platina Tracker v4</p>
-      </div>
-      <button id="closeDrawerBtn" class="icon-close" aria-label="Close Menu">&times;</button>
-    </div>
-
-    <nav class="drawer-nav">
-      <button class="drawer-item active" data-nav="dashboard">
-        <span class="di-icon">📊</span>
-        <div>
-          <strong>Dashboard & Logs</strong>
-          <small>Trips, Petrol &amp; Summary</small>
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard">
+      <div class="reminder-box">
+        <div class="reminder-title">
+          <span>⏰ මතක් කිරීම්:</span>
+          <button class="btn secondary sm" type="button" onclick="openRemindersModal()">Edit Dates</button>
         </div>
-      </button>
-
-      <button class="drawer-item" data-nav="qrSection">
-        <span class="di-icon">📱</span>
-        <div>
-          <strong>My Fuel QR Code</strong>
-          <small>Pump එකේදී QR පෙන්වන්න</small>
+        <div class="reminder-item">
+          <span>📅 Revenue license</span>
+          <strong id="remLicense">2027-07-08</strong>
         </div>
-      </button>
-
-      <button class="drawer-item" data-nav="placesSection">
-        <span class="di-icon">📍</span>
-        <div>
-          <strong>Places Summary</strong>
-          <small>ගිය තැන් සහ දුර සාරාංශය</small>
+        <div class="reminder-item">
+          <span>📅 Emission test</span>
+          <strong id="remEmission">2027-07-02</strong>
         </div>
-      </button>
-
-      <button class="drawer-item" data-nav="backupSection">
-        <span class="di-icon">💾</span>
-        <div>
-          <strong>Backup &amp; Restore</strong>
-          <small>Data Save / Restore (JSON)</small>
-        </div>
-      </button>
-    </nav>
-
-    <div class="drawer-footer">
-      <div class="rate-chip">Default Petrol: <strong>Rs. 394.00 / L</strong></div>
-    </div>
-  </aside>
-
-  <main class="container">
-    <!-- Quick Fuel QR Banner -->
-    <section class="qr-quick-bar">
-      <div class="qr-quick-info">
-        <span class="qr-dot"></span>
-        <div>
-          <strong>Fuel QR Ready</strong>
-          <small id="qrStatusText">Menu (☰) → My Fuel QR වෙතින් QR image එක add කරන්න</small>
+        <div class="reminder-item">
+          <span>📅 Insurance</span>
+          <strong id="remInsurance">2027-09-12</strong>
         </div>
       </div>
-      <button id="quickOpenQrBtn" class="btn btn-amber-sm">QR පෙන්වන්න</button>
-    </section>
 
-    <!-- Summary KPI Cards -->
-    <section class="kpi-grid">
-      <div class="kpi-card kpi-blue">
-        <span class="kpi-label">මුළු දුර (Total KM)</span>
-        <strong class="kpi-val" id="kpiTotalKm">0.0 km</strong>
-        <small id="kpiTripCount">Trips 0</small>
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-label">🛣️ Total KM (මුළු දුර)</div>
+          <div class="stat-val" id="dashTotalKm">0 km</div>
+          <div class="stat-sub" id="dashTripsCount">0 trips</div>
+        </div>
+        <div class="stat-card pink">
+          <div class="stat-label">⛽ Total Petrol</div>
+          <div class="stat-val" id="dashTotalLiters">0.00 L</div>
+          <div class="stat-sub" id="dashLatestRateSub">Latest rate: Rs. 394/L</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">💰 Total Cost (All)</div>
+          <div class="stat-val" id="dashTotalCost">Rs. 0</div>
+          <div class="stat-sub" id="dashCostPerKm">Rs. 0.00 / km</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">📟 Last Odometer</div>
+          <div class="stat-val" id="dashLastOdo">0</div>
+          <div class="stat-sub" id="dashLastPetrolOdo">Petrol in: 0 km</div>
+        </div>
       </div>
-      <div class="kpi-card kpi-amber">
-        <span class="kpi-label">මුළු Petrol වියදම</span>
-        <strong class="kpi-val" id="kpiTotalFuelCost">Rs. 0</strong>
-        <small id="kpiTotalLiters">0.00 L</small>
-      </div>
-      <div class="kpi-card kpi-emerald">
-        <span class="kpi-label">සාමාන්‍ය KM / L</span>
-        <strong class="kpi-val" id="kpiAvgMileage">-- km/L</strong>
-        <small id="kpiCostPerKm">Rs. -- / km</small>
-      </div>
-      <div class="kpi-card kpi-violet">
-        <span class="kpi-label">අන්තිම Petrol සිට</span>
-        <strong class="kpi-val" id="kpiSinceFuelKm">0.0 km</strong>
-        <small id="kpiLastFuelInfo">තවම Petrol entry නැත</small>
-      </div>
-    </section>
 
-    <!-- Petrol Counter Memory Card -->
-    <section class="card counter-card" id="petrolCounterCard">
-      <div class="card-head">
-        <div>
-          <h2>⛽ Petrol Counter (දිනය + KM වෙනස)</h2>
-          <p class="muted">අවසන් වරට Petrol ගැසූ දිනය, Odometer KM සහ ඉන් පසු ධාවනය වූ දුර</p>
-        </div>
-        <span class="badge-live">Memory Active</span>
-      </div>
-      <div class="counter-grid">
-        <div class="counter-box">
-          <span>අන්තිම Petrol දිනය</span>
-          <strong id="memLastDate">--</strong>
-        </div>
-        <div class="counter-box">
-          <span>එදා Odometer KM</span>
-          <strong id="memLastOdo">-- km</strong>
-        </div>
-        <div class="counter-box">
-          <span>දැනට පවතින Odometer</span>
-          <strong id="memCurrentOdo">-- km</strong>
-        </div>
-        <div class="counter-box highlight-box">
-          <span>KM වෙනස (Since Refuel)</span>
-          <strong id="memDeltaKm">0.0 km</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Navigation Tabs -->
-    <div class="tabs-bar">
-      <button class="tab-btn active" data-tab="tripTab">🛣️ Trip Log</button>
-      <button class="tab-btn" data-tab="petrolTab">⛽ Petrol Log</button>
-      <button class="tab-btn" data-tab="qrSection">📱 My Fuel QR</button>
-      <button class="tab-btn" data-tab="placesSection">📍 Places</button>
-      <button class="tab-btn" data-tab="backupSection">💾 Backup</button>
-    </div>
-
-    <!-- TAB 1: TRIP LOG -->
-    <section id="tripTab" class="tab-panel active">
       <div class="card">
-        <div class="card-head">
-          <h2>🛣️ අලුත් ගමනක් (Trip) එකතු කරන්න</h2>
+        <div class="range-header">
+          <strong>⛽ අවසන් Petrol වලින් යා හැකි දුර (<span id="rangeStdKmpl">55</span> km/L)</strong>
+          <span class="pill-remain" id="rangeRemainPill">ඉතිරි: ~0 km</span>
         </div>
-        <form id="tripForm" class="form-grid">
-          <div class="form-group">
+        <div class="progress-track">
+          <div class="progress-fill" id="rangeProgressBar" style="width: 0%;"></div>
+        </div>
+        <div class="range-footer">
+          <span id="rangeCountKmText">Count KM: 0 km</span>
+          <span id="rangeMaxText">උපරිම: 0 km (0.00 L)</span>
+        </div>
+      </div>
+
+      <div class="mini-metrics">
+        <div class="mini-metric">
+          <div class="m-lbl">Avg Trip</div>
+          <div class="m-num" id="miniAvgTrip">0.0 km</div>
+        </div>
+        <div class="mini-metric">
+          <div class="m-lbl">Count KM</div>
+          <div class="m-num" id="miniCountKm" style="color:#22c55e;">0 km</div>
+        </div>
+        <div class="mini-metric">
+          <div class="m-lbl">55 / Actual km/L</div>
+          <div class="m-num" id="miniKmpl" style="color:#f59e0b;">55 / 0.0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📊 Daily Running KM (දෛනික දුර)</h2>
+        <div id="dailyChart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>📍 ගිය ස්ථාන සාරාංශය (Places Summary)</h2>
+        <p class="hint">තෝරාගත් කාලය තුළ ගිය ස්ථාන, ගමන් වාර ගණන සහ මුළු KM.</p>
+        <div id="placesSummaryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRIPS -->
+    <section id="tab-trips" class="hidden">
+      <div class="card">
+        <h2>➕ අලුත් ගමනක් එකතු කරන්න (Add Trip)</h2>
+        <div class="form-grid">
+          <div>
             <label for="tripDate">දිනය (Date)</label>
-            <input type="date" id="tripDate" required />
+            <input id="tripDate" type="date" />
           </div>
-          <div class="form-group">
-            <label for="tripMode">ගමන් ක්‍රමය (Mode)</label>
-            <select id="tripMode">
-              <option value="oneway">One-Way (තනි ගමන)</option>
-              <option value="round">Round Trip (යන්න + එන්න ×2)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="tripFrom">ආරම්භක ස්ථානය (From)</label>
-            <input type="text" id="tripFrom" placeholder="උදා: Godagama" required />
-          </div>
-          <div class="form-group">
-            <label for="tripTo">ගමනාන්තය (To / Place)</label>
-            <input type="text" id="tripTo" placeholder="උදා: Homagama / Colombo" required />
-          </div>
-          <div class="form-group">
-            <label for="startKm">Start KM (Odometer)</label>
-            <input type="number" step="0.1" id="startKm" placeholder="උදා: 24510.5" />
-          </div>
-          <div class="form-group">
-            <label for="endKm">End KM (Odometer)</label>
-            <input type="number" step="0.1" id="endKm" placeholder="උදා: 24524.0" />
-          </div>
-          <div class="form-group">
-            <label for="directKm">නැත්නම් කෙලින්ම KM අගය</label>
-            <input type="number" step="0.1" id="directKm" placeholder="Start/End නැත්නම් මෙතන දාන්න" />
-          </div>
-          <div class="form-group">
-            <label for="tripNote">සටහනක් (Note - Optional)</label>
-            <input type="text" id="tripNote" placeholder="උදා: Office / Market" />
-          </div>
-          <div class="form-actions full-span">
-            <div class="calc-preview" id="tripPreview">ගණනය කළ දුර: <strong>0.0 km</strong></div>
-            <button type="submit" class="btn btn-primary">+ Trip Save කරන්න</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2>📋 සටහන් කළ ගමන් (Trip History)</h2>
-          <span class="pill-count" id="tripListCount">0</span>
-        </div>
-        <div id="tripList" class="entry-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: PETROL LOG -->
-    <section id="petrolTab" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
-          <h2>⛽ Petrol Entry එකතු කරන්න</h2>
-          <span class="rate-tag">Default: Rs. 394/L</span>
-        </div>
-        <form id="petrolForm" class="form-grid">
-          <div class="form-group">
-            <label for="fuelDate">දිනය (Date)</label>
-            <input type="date" id="fuelDate" required />
-          </div>
-          <div class="form-group">
-            <label for="fuelOdo">Odometer KM (මීටරයේ අගය)</label>
-            <input type="number" step="0.1" id="fuelOdo" placeholder="උදා: 24530.0" required />
-          </div>
-          <div class="form-group">
-            <label for="fuelAmount">ගෙවූ මුදල (Rs.)</label>
-            <input type="number" step="1" id="fuelAmount" placeholder="උදා: 2000" required />
-          </div>
-          <div class="form-group">
-            <label for="fuelRate">ලීටරයක මිල (Rs./L)</label>
-            <input type="number" step="0.01" id="fuelRate" value="394" required />
-          </div>
-          <div class="form-group">
-            <label for="fuelStation">පිරවුම්හල (Station - Optional)</label>
-            <input type="text" id="fuelStation" placeholder="උදා: Ceypetco / IOC Godagama" />
-          </div>
-          <div class="form-group">
-            <label for="fuelFullTank">Tank තත්ත්වය</label>
-            <select id="fuelFullTank">
-              <option value="partial">සාමාන්‍ය (Partial Refill)</option>
-              <option value="full">Full Tank</option>
-            </select>
-          </div>
-          <div class="form-actions full-span">
-            <div class="calc-preview" id="fuelPreview">ලැබෙන ලීටර්: <strong>0.00 L</strong></div>
-            <button type="submit" class="btn btn-amber">+ Petrol Save කරන්න</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2>🧾 Petrol History</h2>
-          <span class="pill-count" id="petrolListCount">0</span>
-        </div>
-        <div id="petrolList" class="entry-list"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: MY FUEL QR CODE -->
-    <section id="qrSection" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
           <div>
-            <h2>📱 My Fuel QR Code</h2>
-            <p class="muted">රජයෙන් දුන් Fuel QR photo/image එක මෙතන save කරලා pump එකේදී ඉක්මනින් පෙන්වන්න</p>
+            <label for="tripPlace">කොහේද ගියේ? (Where to go)</label>
+            <input id="tripPlace" type="text" placeholder="උදා: Godagama, PT" />
+          </div>
+          <div>
+            <label for="tripStartKm">Start KM</label>
+            <input id="tripStartKm" type="number" step="0.1" placeholder="59858" oninput="updateTripPreview()" />
+          </div>
+          <div>
+            <label for="tripEndKm">End KM</label>
+            <input id="tripEndKm" type="number" step="0.1" placeholder="59865" oninput="updateTripPreview()" />
+          </div>
+        </div>
+        <div class="count-box" id="tripDistPreview">දුර (Distance): 0 km</div>
+        <button class="btn save-trip" type="button" onclick="addTrip()">Save Trip (ගමන සුරකින්න)</button>
+      </div>
+
+      <div class="card">
+        <h2>🛣️ Running Log History</h2>
+        <input id="tripSearch" type="text" placeholder="🔍 ගිය තැන හෝ දිනය සොයන්න (උදා: Godagama)..." oninput="renderTrips()" style="margin-bottom: 10px;" />
+        <div id="tripsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PETROL -->
+    <section id="tab-petrol" class="hidden">
+      <div class="card">
+        <h2>⛽ Petrol ගැසීමක් එකතු කරන්න</h2>
+        <p class="hint">සෑම petrol entry එකකම මිල එම entry එක ඇතුළේම සුරැකේ — පසුකාලීනව මිල වෙනස් කළත් පැරණි entries වල මිල වෙනස් නොවේ.</p>
+        <div class="form-grid">
+          <div>
+            <label for="petrolDate">දිනය (Date)</label>
+            <input id="petrolDate" type="date" />
+          </div>
+          <div>
+            <label for="petrolOdo">Odometer KM</label>
+            <input id="petrolOdo" type="number" step="0.1" placeholder="59858" oninput="updatePetrolCountBox()" />
+          </div>
+          <div>
+            <label for="petrolPricePerL">1L මිල (Price per 1L Rs.)</label>
+            <input id="petrolPricePerL" type="number" step="0.01" placeholder="394" oninput="syncPetrolCalc('price')" />
+          </div>
+          <div>
+            <label for="petrolCost">මුළු මුදල (Total Cost Rs.)</label>
+            <input id="petrolCost" type="number" step="0.01" placeholder="උදා: 1000" oninput="syncPetrolCalc('cost')" />
+          </div>
+          <div>
+            <label for="petrolLiters">Liters (ලීටර් ගණන)</label>
+            <input id="petrolLiters" type="number" step="0.01" placeholder="උදා: 2.54" oninput="syncPetrolCalc('liters')" />
+          </div>
+          <div>
+            <label for="petrolStdRange">සම්මත දුර (1L = 55 km)</label>
+            <input id="petrolStdRange" type="text" value="0 km" readonly />
           </div>
         </div>
 
-        <div class="qr-upload-box">
-          <label for="qrFileInput" class="btn btn-primary upload-label">
-            🖼️ Gallery එකෙන් QR Photo එක තෝරන්න
+        <div class="count-box" id="petrolCountBox">
+          📏 කලින් Petrol සිට Count KM: 0 km (Actual: 0.0 km/L)
+        </div>
+
+        <button class="btn save-petrol" type="button" onclick="addPetrol()">Save Petrol (සුරකින්න)</button>
+      </div>
+
+      <div class="card">
+        <h2>⛽ Petrol History &amp; Count KM</h2>
+        <div id="petrolList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FUEL QR -->
+    <section id="tab-qr" class="hidden">
+      <div class="card">
+        <h2>📱 My Fuel QR Code</h2>
+        <p class="hint">Petrol ගහනකොට ඉක්මනින් පෙන්වන්න QR photo එක save කරගන්න.</p>
+        <label for="qrVehicleLabel">Vehicle / Label</label>
+        <input id="qrVehicleLabel" type="text" placeholder="උදා: WP BBA-6466" onchange="saveQrLabel()" />
+
+        <label for="qrFileInput">Upload QR Image</label>
+        <input id="qrFileInput" type="file" accept="image/*" onchange="handleQrUpload(event)" />
+
+        <div id="qrDisplayArea" style="margin-top: 12px; text-align: center;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BACKUP / SETTINGS -->
+    <section id="tab-backup" class="hidden">
+      <div class="card">
+        <h2>⚙️ Default Rate &amp; Data Backup (.json)</h2>
+        <p class="hint">අලුත් petrol entries සඳහා default 1L මිල සහ standard km/L මෙතනින් වෙනස් කළ හැක. පරණ petrol entries වල මිල වෙනස් නොවේ.</p>
+
+        <div class="form-grid">
+          <div>
+            <label for="settingDefaultPrice">Default 1L Petrol Price (Rs.)</label>
+            <input id="settingDefaultPrice" type="number" step="0.01" />
+          </div>
+          <div>
+            <label for="settingStdKmpl">Standard KM per Liter</label>
+            <input id="settingStdKmpl" type="number" step="0.1" />
+          </div>
+        </div>
+        <button class="btn" style="margin-top: 10px;" type="button" onclick="saveSettings()">Save Defaults</button>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;" />
+
+        <h2>💾 JSON Backup &amp; Restore</h2>
+        <p class="hint">ඔයාගේ trips, petrol logs, reminders සහ QR data `.json` file එකක් ලෙස export/import කරගන්න.</p>
+        <div class="actions-inline">
+          <button class="btn secondary" type="button" onclick="exportJsonBackup()">Export .json Backup</button>
+          <label class="btn secondary" style="margin: 0; cursor: pointer;">
+            Import .json Backup
+            <input type="file" accept=".json,application/json" style="display: none;" onchange="importJsonBackup(event)" />
           </label>
-          <input type="file" id="qrFileInput" accept="image/*" class="hidden-file" />
-          <div class="qr-meta-inputs">
-            <input type="text" id="qrVehicleNo" placeholder="වාහන අංකය (උදා: WP BXX-1234)" />
-            <button id="saveQrMetaBtn" class="btn btn-secondary">විස්තර Save කරන්න</button>
-          </div>
         </div>
-
-        <div id="qrDisplayCard" class="qr-display-frame">
-          <div id="qrPlaceholder" class="qr-empty">
-            <div class="qr-empty-icon">📷</div>
-            <p>තවම QR photo එකක් upload කර නැත.</p>
-            <small>ඉහත button එක ඔබා ඔයාගේ QR image එක තෝරන්න — එය ඔයාගේ phone/browser එකේ ස්ථිරව save වේ.</small>
-          </div>
-          <div id="qrImageWrap" class="qr-image-wrap hidden">
-            <div class="qr-vehicle-banner" id="qrBannerText">FUEL PASS QR</div>
-            <div class="qr-white-pad">
-              <img id="qrPreviewImg" alt="My Fuel QR Code" />
-            </div>
-            <div class="qr-btn-row">
-              <button id="fullScreenQrBtn" class="btn btn-amber">🔍 Full Screen පෙන්වන්න</button>
-              <button id="removeQrBtn" class="btn btn-danger-outline">🗑️ ඉවත් කරන්න</button>
-            </div>
-          </div>
-        </div>
+        <div id="backupStatus" class="hint" style="margin-top: 8px;"></div>
       </div>
     </section>
-
-    <!-- TAB 4: PLACES SUMMARY -->
-    <section id="placesSection" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>📍 ගිය ස්ථාන සාරාංශය (Places Summary)</h2>
-            <p class="muted">ඔයා වැඩිපුරම ගිය තැන්, ගමන් වාර ගණන, සහ මුළු KM</p>
-          </div>
-        </div>
-        <div id="placesList" class="places-grid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: BACKUP & RESTORE -->
-    <section id="backupSection" class="tab-panel">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>💾 Data Backup &amp; Restore</h2>
-            <p class="muted">Trips, Petrol logs, සහ QR code එක ආරක්ෂිතව file එකක් ලෙස save කර Google Drive එකේ තබාගන්න</p>
-          </div>
-        </div>
-
-        <div class="backup-actions">
-          <div class="backup-box">
-            <h3>1. Backup File එකක් Download කරන්න</h3>
-            <p>ඔයාගේ සියලුම Trips, Petrol entries, සහ My Fuel QR image එක JSON file එකක් ලෙස download වේ.</p>
-            <button id="exportBackupBtn" class="btn btn-emerald">⬇️ Download Backup (.json)</button>
-          </div>
-
-          <div class="backup-box">
-            <h3>2. Backup File එකකින් දත්ත ආපසු ගන්න (Restore)</h3>
-            <p>කලින් save කළ <code>.json</code> backup file එකක් තෝරා දත්ත නැවත load කරන්න.</p>
-            <label for="importBackupInput" class="btn btn-secondary upload-label">⬆️ Restore Backup File</label>
-            <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden-file" />
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Full Screen QR Modal for Petrol Pump -->
-  <div id="qrModal" class="qr-modal hidden" role="dialog" aria-modal="true">
-    <div class="qr-modal-content">
-      <div class="qr-modal-top">
-        <span id="modalVehicleLabel">MY FUEL QR PASS</span>
-        <button id="closeQrModalBtn" class="icon-close dark">&times;</button>
-      </div>
-      <div class="qr-modal-white">
-        <img id="modalQrImg" alt="Full Screen Fuel QR" />
-      </div>
-      <p class="qr-modal-hint">Scanner එකට පැහැදිලිව පෙනෙන සේ තිරයේ දීප්තිය (Brightness) වැඩි කරගන්න.</p>
-    </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" type="button" onclick="openTab('dashboard')">
+      <span>📊</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" id="nav-trips" type="button" onclick="openTab('trips')">
+      <span>🏍️</span>
+      <span>Trips</span>
+    </button>
+    <button class="nav-btn" id="nav-petrol" type="button" onclick="openTab('petrol')">
+      <span>⛽</span>
+      <span>Petrol</span>
+    </button>
+    <button class="nav-btn" id="nav-qr" type="button" onclick="openTab('qr')">
+      <span>📱</span>
+      <span>Fuel QR</span>
+    </button>
+    <button class="nav-btn" id="nav-backup" type="button" onclick="openTab('backup')">
+      <span>💾</span>
+      <span>Backup</span>
+    </button>
+  </nav>
 
-  <script src="app.js"></script>
+  <!-- Edit Modal (Trips / Petrol / Reminders) -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box" id="editModalContent"></div>
+  </div>
+
+  <script>
+    const DB_KEY = "platina_tracker_merged_v1";
+
+    const defaultState = {
+      settings: {
+        defaultPricePerL: 394,
+        stdKmpl: 55
+      },
+      reminders: {
+        license: "2027-07-08",
+        emission: "2027-07-02",
+        insurance: "2027-09-12"
+      },
+      qr: {
+        label: "WP BBA-6466",
+        imageData: ""
+      },
+      trips: [],
+      petrols: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+          reminders: { ...defaultState.reminders, ...(parsed.reminders || {}) },
+          qr: { ...defaultState.qr, ...(parsed.qr || {}) },
+          trips: Array.isArray(parsed.trips) ? parsed.trips : [],
+          petrols: Array.isArray(parsed.petrols) ? parsed.petrols : []
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+    }
+
+    function todayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function openTab(tabName) {
+      const tabs = ["dashboard", "trips", "petrol", "qr", "backup"];
+      tabs.forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) navBtn.classList.toggle("active", t === tabName);
+      });
+      if (tabName === "petrol") updatePetrolCountBox();
+      if (tabName === "qr") renderQr();
+      if (tabName === "backup") renderSettingsForm();
+    }
+
+    function populateYearFilter() {
+      const sel = document.getElementById("filterYear");
+      const current = sel.value || "ALL";
+      const years = new Set([String(new Date().getFullYear())]);
+      state.trips.forEach((t) => t.date && years.add(t.date.slice(0, 4)));
+      state.petrols.forEach((p) => p.date && years.add(p.date.slice(0, 4)));
+      const sorted = Array.from(years).sort().reverse();
+      sel.innerHTML = '<option value="ALL">All Years</option>';
+      sorted.forEach((y) => {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        sel.appendChild(opt);
+      });
+      sel.value = sorted.includes(current) || current === "ALL" ? current : "ALL";
+    }
+
+    function matchesFilter(dateStr) {
+      if (!dateStr) return true;
+      const yr = document.getElementById("filterYear").value;
+      const mo = document.getElementById("filterMonth").value;
+      const parts = dateStr.split("-");
+      if (yr !== "ALL" && parts[0] !== yr) return false;
+      if (mo !== "ALL" && parts[1] !== mo) return false;
+      return true;
+    }
+
+    function getFilteredTrips() {
+      return state.trips
+        .filter((t) => matchesFilter(t.date))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id - a.id);
+    }
+
+    function getFilteredPetrols() {
+      return state.petrols
+        .filter((p) => matchesFilter(p.date))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id - a.id);
+    }
+
+    function getLatestPetrolByOdo() {
+      const sorted = [...state.petrols].sort((a, b) => Number(b.odo || 0) - Number(a.odo || 0) || b.id - a.id);
+      return sorted[0] || null;
+    }
+
+    function getMaxOdometer() {
+      let maxOdo = 0;
+      state.trips.forEach((t) => {
+        maxOdo = Math.max(maxOdo, Number(t.startKm || 0), Number(t.endKm || 0));
+      });
+      state.petrols.forEach((p) => {
+        maxOdo = Math.max(maxOdo, Number(p.odo || 0));
+      });
+      return maxOdo;
+    }
+
+    function updateTripPreview() {
+      const s = parseFloat(document.getElementById("tripStartKm").value);
+      const e = parseFloat(document.getElementById("tripEndKm").value);
+      const dist = !isNaN(s) && !isNaN(e) && e >= s ? (e - s) : 0;
+      document.getElementById("tripDistPreview").textContent = `දුර (Distance): ${dist.toFixed(1)} km`;
+    }
+
+    function addTrip() {
+      const date = document.getElementById("tripDate").value || todayStr();
+      const place = document.getElementById("tripPlace").value.trim();
+      const startKm = parseFloat(document.getElementById("tripStartKm").value);
+      const endKm = parseFloat(document.getElementById("tripEndKm").value);
+
+      if (!place || isNaN(startKm) || isNaN(endKm) || endKm < startKm) {
+        alert("කරුණාකර ගිය තැන, Start KM සහ End KM (End >= Start) නිවැරදිව ඇතුළත් කරන්න.");
+        return;
+      }
+
+      const distance = Number((endKm - startKm).toFixed(1));
+      state.trips.push({
+        id: Date.now(),
+        date,
+        place,
+        startKm,
+        endKm,
+        distance
+      });
+
+      document.getElementById("tripPlace").value = "";
+      document.getElementById("tripStartKm").value = String(endKm);
+      document.getElementById("tripEndKm").value = "";
+      updateTripPreview();
+      saveState();
+      renderAll();
+    }
+
+    function deleteTrip(id) {
+      if (!confirm("මෙම trip record එක මකන්නද?")) return;
+      state.trips = state.trips.filter((t) => t.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function openEditTrip(id) {
+      const trip = state.trips.find((t) => t.id === id);
+      if (!trip) return;
+      const box = document.getElementById("editModalContent");
+      box.innerHTML = `
+        <h3>✏️ Edit Trip</h3>
+        <label>දිනය (Date)</label>
+        <input id="editTripDate" type="date" value="${trip.date}" />
+        <label style="margin-top:8px;">කොහේද ගියේ? (Place)</label>
+        <input id="editTripPlace" type="text" value="${escapeHtml(trip.place)}" />
+        <label style="margin-top:8px;">Start KM</label>
+        <input id="editTripStart" type="number" step="0.1" value="${trip.startKm}" />
+        <label style="margin-top:8px;">End KM</label>
+        <input id="editTripEnd" type="number" step="0.1" value="${trip.endKm}" />
+        <div class="actions-inline" style="margin-top:14px;">
+          <button class="btn" type="button" onclick="saveEditTrip(${trip.id})">Update Trip</button>
+          <button class="btn secondary" type="button" onclick="closeModal()">Cancel</button>
+        </div>
+      `;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function saveEditTrip(id) {
+      const trip = state.trips.find((t) => t.id === id);
+      if (!trip) return;
+      const date = document.getElementById("editTripDate").value;
+      const place = document.getElementById("editTripPlace").value.trim();
+      const startKm = parseFloat(document.getElementById("editTripStart").value);
+      const endKm = parseFloat(document.getElementById("editTripEnd").value);
+      if (!place || isNaN(startKm) || isNaN(endKm) || endKm < startKm) {
+        alert("දත්ත නිවැරදිව පරීක්ෂා කරන්න.");
+        return;
+      }
+      trip.date = date;
+      trip.place = place;
+      trip.startKm = startKm;
+      trip.endKm = endKm;
+      trip.distance = Number((endKm - startKm).toFixed(1));
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function syncPetrolCalc(source) {
+      const priceEl = document.getElementById("petrolPricePerL");
+      const costEl = document.getElementById("petrolCost");
+      const litEl = document.getElementById("petrolLiters");
+      const stdRangeEl = document.getElementById("petrolStdRange");
+
+      const price = parseFloat(priceEl.value);
+      const cost = parseFloat(costEl.value);
+      const liters = parseFloat(litEl.value);
+
+      if (source === "cost" && !isNaN(cost) && !isNaN(price) && price > 0) {
+        const calcL = cost / price;
+        litEl.value = calcL.toFixed(2);
+        stdRangeEl.value = `${Math.round(calcL * state.settings.stdKmpl)} km`;
+      } else if (source === "price" && !isNaN(cost) && cost > 0 && !isNaN(price) && price > 0) {
+        const calcL = cost / price;
+        litEl.value = calcL.toFixed(2);
+        stdRangeEl.value = `${Math.round(calcL * state.settings.stdKmpl)} km`;
+      } else if (source === "liters" && !isNaN(liters)) {
+        stdRangeEl.value = `${Math.round(liters * state.settings.stdKmpl)} km`;
+        if (!isNaN(price) && price > 0) {
+          costEl.value = Math.round(liters * price);
+        }
+      } else if (!isNaN(liters)) {
+        stdRangeEl.value = `${Math.round(liters * state.settings.stdKmpl)} km`;
+      } else {
+        stdRangeEl.value = "0 km";
+      }
+    }
+
+    function updatePetrolCountBox() {
+      const odoInput = parseFloat(document.getElementById("petrolOdo").value);
+      const latest = getLatestPetrolByOdo();
+      const box = document.getElementById("petrolCountBox");
+      if (!latest) {
+        box.textContent = "📏 කලින් Petrol record එකක් නැත (පළමු record එක ලෙස save වේ).";
+        return;
+      }
+      const refOdo = Number(latest.odo || 0);
+      const currentOdo = !isNaN(odoInput) && odoInput > 0 ? odoInput : getMaxOdometer();
+      const countKm = Math.max(0, currentOdo - refOdo);
+      const prevLiters = Number(latest.liters || 0);
+      const actualKmpl = prevLiters > 0 ? (countKm / prevLiters).toFixed(1) : "0.0";
+      box.textContent = `📏 කලින් Petrol (${refOdo} km) සිට Count KM: ${countKm.toFixed(0)} km (Actual: ${actualKmpl} km/L)`;
+    }
+
+    function addPetrol() {
+      const date = document.getElementById("petrolDate").value || todayStr();
+      const odo = parseFloat(document.getElementById("petrolOdo").value);
+      const pricePerL = parseFloat(document.getElementById("petrolPricePerL").value) || state.settings.defaultPricePerL;
+      let cost = parseFloat(document.getElementById("petrolCost").value);
+      let liters = parseFloat(document.getElementById("petrolLiters").value);
+
+      if (isNaN(odo) || odo <= 0) {
+        alert("කරුණාකර Odometer KM ඇතුළත් කරන්න.");
+        return;
+      }
+
+      if (isNaN(liters) && !isNaN(cost) && pricePerL > 0) {
+        liters = Number((cost / pricePerL).toFixed(2));
+      }
+      if (isNaN(cost) && !isNaN(liters) && pricePerL > 0) {
+        cost = Math.round(liters * pricePerL);
+      }
+
+      if (isNaN(liters) || liters <= 0 || isNaN(cost) || cost <= 0) {
+        alert("මුළු මුදල (Total Cost) හෝ Liters නිවැරදිව ඇතුළත් කරන්න.");
+        return;
+      }
+
+      // Lock the price per liter inside this individual entry so future price changes never alter past records
+      state.petrols.push({
+        id: Date.now(),
+        date,
+        odo,
+        pricePerL: Number(pricePerL),
+        cost: Number(cost),
+        liters: Number(liters.toFixed(2))
+      });
+
+      document.getElementById("petrolCost").value = "";
+      document.getElementById("petrolLiters").value = "";
+      document.getElementById("petrolStdRange").value = "0 km";
+      saveState();
+      renderAll();
+    }
+
+    function deletePetrol(id) {
+      if (!confirm("මෙම petrol record එක මකන්නද?")) return;
+      state.petrols = state.petrols.filter((p) => p.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function openEditPetrol(id) {
+      const p = state.petrols.find((item) => item.id === id);
+      if (!p) return;
+      const box = document.getElementById("editModalContent");
+      box.innerHTML = `
+        <h3>✏️ Edit Petrol Entry</h3>
+        <p class="hint">මෙහි කරන වෙනස මෙම entry එකට පමණක් අදාළ වේ.</p>
+        <label>දිනය (Date)</label>
+        <input id="editPetDate" type="date" value="${p.date}" />
+        <label style="margin-top:8px;">Odometer KM</label>
+        <input id="editPetOdo" type="number" step="0.1" value="${p.odo}" />
+        <label style="margin-top:8px;">1L මිල (Rs.)</label>
+        <input id="editPetPrice" type="number" step="0.01" value="${p.pricePerL}" />
+        <label style="margin-top:8px;">මුළු මුදල (Rs.)</label>
+        <input id="editPetCost" type="number" step="0.01" value="${p.cost}" />
+        <label style="margin-top:8px;">Liters</label>
+        <input id="editPetLiters" type="number" step="0.01" value="${p.liters}" />
+        <div class="actions-inline" style="margin-top:14px;">
+          <button class="btn" type="button" onclick="saveEditPetrol(${p.id})">Update Petrol</button>
+          <button class="btn secondary" type="button" onclick="closeModal()">Cancel</button>
+        </div>
+      `;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function saveEditPetrol(id) {
+      const p = state.petrols.find((item) => item.id === id);
+      if (!p) return;
+      p.date = document.getElementById("editPetDate").value;
+      p.odo = parseFloat(document.getElementById("editPetOdo").value);
+      p.pricePerL = parseFloat(document.getElementById("editPetPrice").value) || p.pricePerL;
+      p.cost = parseFloat(document.getElementById("editPetCost").value) || 0;
+      p.liters = parseFloat(document.getElementById("editPetLiters").value) || 0;
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function openRemindersModal() {
+      const box = document.getElementById("editModalContent");
+      box.innerHTML = `
+        <h3>⏰ මතක් කිරීම් Edit කරන්න</h3>
+        <label>Revenue license</label>
+        <input id="remInpLicense" type="date" value="${state.reminders.license}" />
+        <label style="margin-top:8px;">Emission test</label>
+        <input id="remInpEmission" type="date" value="${state.reminders.emission}" />
+        <label style="margin-top:8px;">Insurance</label>
+        <input id="remInpInsurance" type="date" value="${state.reminders.insurance}" />
+        <div class="actions-inline" style="margin-top:14px;">
+          <button class="btn" type="button" onclick="saveReminders()">Save Reminders</button>
+          <button class="btn secondary" type="button" onclick="closeModal()">Cancel</button>
+        </div>
+      `;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function saveReminders() {
+      state.reminders.license = document.getElementById("remInpLicense").value;
+      state.reminders.emission = document.getElementById("remInpEmission").value;
+      state.reminders.insurance = document.getElementById("remInpInsurance").value;
+      saveState();
+      closeModal();
+      renderDashboard();
+    }
+
+    function closeModal() {
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    function renderDashboard() {
+      document.getElementById("remLicense").textContent = state.reminders.license || "-";
+      document.getElementById("remEmission").textContent = state.reminders.emission || "-";
+      document.getElementById("remInsurance").textContent = state.reminders.insurance || "-";
+
+      const trips = getFilteredTrips();
+      const petrols = getFilteredPetrols();
+
+      const totalKm = trips.reduce((acc, t) => acc + Number(t.distance || 0), 0);
+      const totalLiters = petrols.reduce((acc, p) => acc + Number(p.liters || 0), 0);
+      const totalCost = petrols.reduce((acc, p) => acc + Number(p.cost || 0), 0);
+
+      const maxOdo = getMaxOdometer();
+      const latestPetrol = getLatestPetrolByOdo();
+      const refOdo = latestPetrol ? Number(latestPetrol.odo || 0) : 0;
+      const countKm = latestPetrol ? Math.max(0, maxOdo - refOdo) : 0;
+
+      const avgTrip = trips.length > 0 ? (totalKm / trips.length).toFixed(1) : "0.0";
+      const costPerKm = totalKm > 0 ? (totalCost / totalKm).toFixed(2) : "0.00";
+      const actualKmpl = totalLiters > 0 ? (totalKm / totalLiters).toFixed(1) : "0.0";
+
+      document.getElementById("dashTotalKm").textContent = `${totalKm.toFixed(0)} km`;
+      document.getElementById("dashTripsCount").textContent = `${trips.length} trips`;
+      document.getElementById("dashTotalLiters").textContent = `${totalLiters.toFixed(2)} L`;
+      document.getElementById("dashLatestRateSub").textContent = `Default rate: Rs. ${state.settings.defaultPricePerL}/L`;
+      document.getElementById("dashTotalCost").textContent = `Rs. ${Math.round(totalCost).toLocaleString()}`;
+      document.getElementById("dashCostPerKm").textContent = `Rs. ${costPerKm} / km`;
+      document.getElementById("dashLastOdo").textContent = `${Math.round(maxOdo).toLocaleString()}`;
+      document.getElementById("dashLastPetrolOdo").textContent = `Petrol in: ${Math.round(refOdo).toLocaleString()} km`;
+
+      const stdKmpl = Number(state.settings.stdKmpl || 55);
+      const lastLiters = latestPetrol ? Number(latestPetrol.liters || 0) : 0;
+      const maxRangeKm = Math.round(lastLiters * stdKmpl);
+      const remainKm = Math.max(0, maxRangeKm - Math.round(countKm));
+      const pct = maxRangeKm > 0 ? Math.min(100, Math.max(0, (countKm / maxRangeKm) * 100)) : 0;
+
+      document.getElementById("rangeStdKmpl").textContent = stdKmpl;
+      document.getElementById("rangeRemainPill").textContent = `ඉතිරි: ~${remainKm} km`;
+      document.getElementById("rangeProgressBar").style.width = `${pct.toFixed(1)}%`;
+      document.getElementById("rangeCountKmText").textContent = `Count KM: ${Math.round(countKm)} km`;
+      document.getElementById("rangeMaxText").textContent = `උපරිම: ${maxRangeKm} km (${lastLiters.toFixed(2)} L)`;
+
+      document.getElementById("miniAvgTrip").textContent = `${avgTrip} km`;
+      document.getElementById("miniCountKm").textContent = `${Math.round(countKm)} km`;
+      document.getElementById("miniKmpl").textContent = `${stdKmpl} / ${actualKmpl}`;
+
+      renderDailyChart(trips);
+      renderPlacesSummary(trips);
+    }
+
+    function renderDailyChart(trips) {
+      const wrap = document.getElementById("dailyChart");
+      const ordered = [...trips].reverse();
+      if (!ordered.length) {
+        wrap.innerHTML = '<div class="hint">තෝරාගත් කාලය තුළ trip දත්ත නැත.</div>';
+        return;
+      }
+      const maxVal = Math.max(...ordered.map((t) => Number(t.distance || 0)), 1);
+      wrap.innerHTML = "";
+      ordered.forEach((t) => {
+        const val = Number(t.distance || 0);
+        const heightPct = Math.max(8, (val / maxVal) * 100);
+        const mmdd = (t.date || "").slice(5);
+
+        const col = document.createElement("div");
+        col.className = "bar-col";
+        col.innerHTML = `
+          <div class="bar-val">${val % 1 === 0 ? val : val.toFixed(1)}</div>
+          <div class="bar-box">
+            <div class="bar-fill" style="height: ${heightPct}%;"></div>
+          </div>
+          <div class="bar-date">${escapeHtml(mmdd)}</div>
+          <div class="bar-place" title="${escapeHtml(t.place)}">${escapeHtml(t.place)}</div>
+        `;
+        wrap.appendChild(col);
+      });
+    }
+
+    function renderPlacesSummary(trips) {
+      const container = document.getElementById("placesSummaryList");
+      if (!trips.length) {
+        container.innerHTML = '<div class="hint">ස්ථාන දත්ත නැත.</div>';
+        return;
+      }
+      const map = new Map();
+      trips.forEach((t) => {
+        const key = (t.place || "Unknown").trim();
+        const prev = map.get(key) || { place: key, count: 0, km: 0 };
+        prev.count += 1;
+        prev.km += Number(t.distance || 0);
+        map.set(key, prev);
+      });
+      const sorted = Array.from(map.values()).sort((a, b) => b.km - a.km);
+      container.innerHTML = sorted
+        .map(
+          (item) => `
+          <div class="item-row">
+            <div>
+              <div class="item-title">📍 ${escapeHtml(item.place)}</div>
+              <div class="item-meta">ගමන් වාර: ${item.count}</div>
+            </div>
+            <div class="badge-km">${item.km.toFixed(1)} km</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderTrips() {
+      const q = (document.getElementById("tripSearch").value || "").trim().toLowerCase();
+      const list = getFilteredTrips().filter((t) => {
+        if (!q) return true;
+        return (t.place || "").toLowerCase().includes(q) || (t.date || "").toLowerCase().includes(q);
+      });
+
+      const container = document.getElementById("tripsList");
+      if (!list.length) {
+        container.innerHTML = '<div class="hint">Trips සොයාගත නොහැක.</div>';
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (t) => `
+          <div class="item-row">
+            <div>
+              <div class="item-title">📍 ${escapeHtml(t.place)}</div>
+              <div class="item-meta">${escapeHtml(t.date)} • ${t.startKm} → ${t.endKm} km</div>
+            </div>
+            <div class="actions-inline">
+              <span class="badge-km">${Number(t.distance).toFixed(1)} km</span>
+              <button class="btn amber sm" type="button" onclick="openEditTrip(${t.id})">Edit</button>
+              <button class="btn danger sm" type="button" onclick="deleteTrip(${t.id})">✕</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderPetrol() {
+      const list = getFilteredPetrols();
+      const container = document.getElementById("petrolList");
+      if (!list.length) {
+        container.innerHTML = '<div class="hint">Petrol records නැත.</div>';
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (p) => `
+          <div class="item-row">
+            <div>
+              <div class="item-title">⛽ ${Number(p.liters).toFixed(2)} L — Rs. ${Math.round(Number(p.cost)).toLocaleString()}</div>
+              <div class="item-meta">${escapeHtml(p.date)} • Odo: ${p.odo} km • 1L = Rs. ${p.pricePerL} (Locked)</div>
+            </div>
+            <div class="actions-inline">
+              <button class="btn amber sm" type="button" onclick="openEditPetrol(${p.id})">Edit</button>
+              <button class="btn danger sm" type="button" onclick="deletePetrol(${p.id})">✕</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function saveQrLabel() {
+      state.qr.label = document.getElementById("qrVehicleLabel").value.trim();
+      saveState();
+    }
+
+    function handleQrUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.qr.imageData = reader.result;
+        saveState();
+        renderQr();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderQr() {
+      document.getElementById("qrVehicleLabel").value = state.qr.label || "";
+      const area = document.getElementById("qrDisplayArea");
+      if (!state.qr.imageData) {
+        area.innerHTML = '<div class="hint">තවම QR image එකක් upload කර නැත.</div>';
+        return;
+      }
+      area.innerHTML = `
+        <div class="item-title">Saved QR (${escapeHtml(state.qr.label || "Fuel QR")})</div>
+        <img src="${state.qr.imageData}" alt="Fuel QR" class="qr-preview" />
+        <button class="btn danger sm" type="button" onclick="clearQr()">Remove QR</button>
+      `;
+    }
+
+    function clearQr() {
+      state.qr.imageData = "";
+      saveState();
+      renderQr();
+    }
+
+    function renderSettingsForm() {
+      document.getElementById("settingDefaultPrice").value = state.settings.defaultPricePerL;
+      document.getElementById("settingStdKmpl").value = state.settings.stdKmpl;
+    }
+
+    function saveSettings() {
+      const price = parseFloat(document.getElementById("settingDefaultPrice").value);
+      const kmpl = parseFloat(document.getElementById("settingStdKmpl").value);
+      if (!isNaN(price) && price > 0) state.settings.defaultPricePerL = price;
+      if (!isNaN(kmpl) && kmpl > 0) state.settings.stdKmpl = kmpl;
+      saveState();
+      renderAll();
+      document.getElementById("backupStatus").textContent = "Default settings save කරන ලදී (පැරණි petrol entries වල මිල වෙනස් වී නැත).";
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `platina-tracker-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("backupStatus").textContent = ".json backup file එක download විය.";
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || (!Array.isArray(parsed.trips) && !Array.isArray(parsed.petrols))) {
+            alert("මෙය valid Platina backup JSON file එකක් නොවේ.");
+            return;
+          }
+          state = {
+            settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+            reminders: { ...defaultState.reminders, ...(parsed.reminders || {}) },
+            qr: { ...defaultState.qr, ...(parsed.qr || {}) },
+            trips: Array.isArray(parsed.trips) ? parsed.trips : [],
+            petrols: Array.isArray(parsed.petrols) ? parsed.petrols : []
+          };
+          saveState();
+          renderAll();
+          document.getElementById("backupStatus").textContent = "Backup data සාර්ථකව restore කරන ලදී!";
+        } catch {
+          alert("JSON file එක කියවීමට නොහැකි විය.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      populateYearFilter();
+      document.getElementById("headerRateSub").textContent =
+        `1L = Rs. ${state.settings.defaultPricePerL} • ${state.settings.stdKmpl} km/L`;
+      if (!document.getElementById("petrolPricePerL").value) {
+        document.getElementById("petrolPricePerL").value = state.settings.defaultPricePerL;
+      }
+      renderDashboard();
+      renderTrips();
+      renderPetrol();
+      updatePetrolCountBox();
+    }
+
+    // Initialize defaults
+    document.getElementById("tripDate").value = todayStr();
+    document.getElementById("petrolDate").value = todayStr();
+    const maxStart = getMaxOdometer();
+    if (maxStart > 0) {
+      document.getElementById("tripStartKm").value = String(maxStart);
+      document.getElementById("petrolOdo").value = String(maxStart);
+    }
+    renderAll();
+  </script>
 </body>
 </html>
